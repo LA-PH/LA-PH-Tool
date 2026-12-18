@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma-current"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Gym {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  transactions Transaction[]
+  activityLogs ActivityLog[]
+}
+
+model StaffMember {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  activityLogs ActivityLog[]
+}
+
+enum TransactionType {
+  INCOME
+  COST
+}
+
+model Transaction {
+  id        Int             @id @default(autoincrement())
+  gym       Gym             @relation(fields: [gymId], references: [id])
+  gymId     Int
+  type      TransactionType
+  category  String
+  amount    Float
+  date      DateTime
+  note      String?
+  enteredBy String
+  createdAt DateTime        @default(now())
+
+  @@index([gymId, date])
+  @@index([type, date])
+}
+
+enum ActivityType {
+  PT
+  GROUP
+  REFORMER
+  KIDS
+}
+
+model ActivityLog {
+  id           Int          @id @default(autoincrement())
+  staff        StaffMember  @relation(fields: [staffId], references: [id])
+  staffId      Int
+  gym          Gym          @relation(fields: [gymId], references: [id])
+  gymId        Int
+  activityType ActivityType
+  date         DateTime
+  quantity     Int          @default(1)
+  note         String?
+  createdAt    DateTime     @default(now())
+
+  @@index([gymId, date])
+  @@index([staffId, date])
+}

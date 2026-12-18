@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-current"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// The two gyms. Seeded once; owners are not expected to add more gyms.
+model Gym {
+  id            Int             @id @default(autoincrement())
+  name          String          @unique
+  transactions  Transaction[]
+  activityLogs  ActivityLog[]
+}
+
+// The 7 activity-recording staff members. Owners/admin can add, rename,
+// and deactivate these at any time from the staff management screen.
+model StaffMember {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  activityLogs ActivityLog[]
+}
+
+enum TransactionType {
+  INCOME
+  COST
+}
+
+// A single income or cost entry, entered by an owner/admin, tied to a gym.
+model Transaction {
+  id          Int             @id @default(autoincrement())
+  gym         Gym             @relation(fields: [gymId], references: [id])
+  gymId       Int
+  type        TransactionType
+  // What the income/cost is from, e.g. "Memberships", "PT packages", "Rent".
+  category    String
+  amount      Float
+  date        DateTime
+  note        String?
+  enteredBy   String
+  createdAt   DateTime        @default(now())
+
+  @@index([gymId, date])
+  @@index([type, date])
+}
+
+enum ActivityType {
+  PT
+  GROUP
+  REFORMER
+  KIDS
+}
+
+// A daily activity record logged by one of the 7 staff members.
+model ActivityLog {
+  id            Int          @id @default(autoincrement())
+  staff         StaffMember  @relation(fields: [staffId], references: [id])
+  staffId       Int
+  gym           Gym          @relation(fields: [gymId], references: [id])
+  gymId         Int
+  activityType  ActivityType
+  date          DateTime
+  quantity      Int          @default(1)
+  note          String?
+  createdAt     DateTime     @default(now())
+
+  @@index([gymId, date])
+  @@index([staffId, date])
+}
