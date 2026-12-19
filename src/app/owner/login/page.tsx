@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Lock, XCircle } from "lucide-react";
 import { ADMIN_NAMES, OWNER_NAMES } from "@/lib/constants";
@@ -10,7 +9,6 @@ import Logo from "@/components/Logo";
 const ALL_NAMES = [...OWNER_NAMES, ...ADMIN_NAMES];
 
 export default function OwnerLoginPage() {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -31,8 +29,9 @@ export default function OwnerLoginPage() {
         setError(data.error ?? "Could not sign in.");
         return;
       }
-      router.push("/owner");
-      router.refresh();
+      // Fetch the dashboard afresh with the new session cookie, avoiding stale router data.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = "/owner";
     } catch {
       setError("Could not reach the server. Please try again.");
     } finally {
