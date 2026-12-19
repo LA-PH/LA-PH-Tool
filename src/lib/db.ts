@@ -16,6 +16,21 @@ function resolveDatasourceUrl(): string | undefined {
 // Reuse a single PrismaClient across hot-reloads in dev to avoid exhausting
 // database connections.
 const datasourceUrl = resolveDatasourceUrl();
+if (
+  datasourceUrl &&
+  !datasourceUrl.startsWith("file:") &&
+  process.env.AWS_LAMBDA_FUNCTION_NAME &&
+  process.env.LAMBDA_TASK_ROOT &&
+  !process.env.PRISMA_QUERY_ENGINE_LIBRARY
+) {
+  process.env.PRISMA_QUERY_ENGINE_LIBRARY = path.join(
+    process.env.LAMBDA_TASK_ROOT,
+    "src",
+    "generated",
+    "prisma-current",
+    "libquery_engine-rhel-openssl-3.0.x.so.node",
+  );
+}
 const globalForPrisma = globalThis as unknown as {
   prisma: InstanceType<typeof PrismaClient> | undefined;
 };

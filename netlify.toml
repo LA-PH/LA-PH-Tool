@@ -1,0 +1,2 @@
+[functions]
+  included_files = ["src/generated/prisma-current/libquery_engine-rhel-openssl-3.0.x.so.node"]
